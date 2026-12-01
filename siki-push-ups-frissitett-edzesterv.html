@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101010"><title>Siki Push ups – több gyakorlatos prototípus</title>
+<style>
+:root{--y:#ffd21a;--bg:#101010;--panel:#202020;--muted:#aaa}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;height:100dvh;overflow:hidden}
+header{text-align:center;padding:12px 12px 7px;height:64px}h1{margin:0;color:var(--y);font-size:24px;letter-spacing:1.4px}header small{color:#999;letter-spacing:1px}
+main{height:calc(100dvh - 64px);max-width:520px;margin:auto;padding:8px 15px 14px;display:flex;flex-direction:column;overflow:hidden}
+.screen{display:none;flex:1;min-height:0;flex-direction:column;justify-content:center;gap:11px}.screen.active{display:flex}
+.panel{background:var(--panel);border:1px solid #383838;border-radius:16px;padding:13px;text-align:center}.muted{color:var(--muted);font-size:12px}.yellow{color:var(--y)}
+button{border:0;border-radius:11px;background:var(--y);color:#111;padding:13px 9px;font-size:14px;font-weight:800;cursor:pointer}.secondary{background:#343434;color:#fff;border:1px solid #555}.tile{min-height:67px;text-align:left;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;font-size:16px}.tile span:last-child{font-size:11px;color:#555}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hero{font-size:42px;color:var(--y);font-weight:900}.circle{width:min(55vw,220px);height:min(55vw,220px);border:8px solid var(--y);border-radius:50%;margin:0 auto;display:flex;flex-direction:column;justify-content:center;align-items:center;box-shadow:0 0 0 7px #30290e}.counter{font-size:72px;font-weight:900;line-height:1;color:var(--y);font-variant-numeric:tabular-nums}
+.adjust button{padding:12px 3px;font-size:17px}.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:7px 0;text-align:left}.row label{font-size:13px;color:#ddd}input[type=number]{width:85px;padding:8px;background:#111;border:1px solid #555;border-radius:8px;color:white;font-size:16px}input[type=checkbox]{width:19px;height:19px;accent-color:var(--y)}input[type=range]{width:100%;accent-color:var(--y)}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding-top:10px;margin-top:auto}nav button{background:#292929;color:#ddd;font-size:11px;padding:10px 3px}nav button.sel{background:var(--y);color:#111}
+#clock{font-size:54px;font-weight:900;color:var(--y);text-align:center;font-variant-numeric:tabular-nums}.history{overflow:auto;max-height:30vh;text-align:left}.history p{font-size:12px;border-bottom:1px solid #444;padding:7px;margin:0}
+@media(max-height:680px){header{height:55px;padding:7px}main{height:calc(100dvh - 55px)}.circle{width:165px;height:165px}.counter{font-size:58px}.screen{gap:7px}.tile{min-height:55px}}
+</style></head><body>
+<header><h1>SIKI PUSH UPS</h1><small>EDZÉS • FEJLŐDÉS • KITARTÁS</small></header>
+<main>
+<section id="home" class="screen active">
+ <div class="panel"><div class="muted">ÖSSZES ELVÉGZETT ISMÉTLÉS</div><div class="hero" id="allTotal">0</div></div>
+ <div class="muted">VÁLASSZ GYAKORLATOT</div>
+ <button class="tile" onclick="choose('Fekvőtámasz')">Fekvőtámasz <span>›</span></button>
+ <button class="tile" onclick="choose('Guggolás')">Guggolás <span>›</span></button><button class="tile" onclick="choose('Tricepsz')">Tricepsz <span>›</span></button>
+ <button class="tile" onclick="choose('Felhúzás')">Felhúzás <span>›</span></button>
+ <button class="tile secondary" onclick="choose('Egyéb gyakorlat')">Egyéb gyakorlat <span>›</span></button>
+ <div class="grid2"><button onclick="go('plan')">ÖSSZEVONT EDZÉSTERV</button><button class="secondary" onclick="go('timer')">IDŐZÍTŐ / PIHENŐ</button></div><button class="secondary" onclick="go('stats')">STATISZTIKÁK</button>
+</section>
+<section id="workout" class="screen">
+ <div style="display:flex;justify-content:space-between;align-items:center"><button class="secondary" onclick="go('home')">‹ Vissza</button><b class="yellow" id="exerciseName">Fekvőtámasz</b><span class="muted">EDZÉS</span></div>
+ <div class="circle" id="counterCircle"><div class="counter" id="count">0</div><div class="muted">ISMÉTLÉS</div></div>
+ <div id="motivation" class="yellow muted" style="text-align:center;min-height:16px">Minden ismétlés számít!</div>
+ <div class="grid3 adjust"><button class="secondary" onclick="adjust(10)">+10</button><button class="secondary" onclick="adjust(5)">+5</button><button class="secondary" onclick="adjust(1)">+1</button><button class="secondary" onclick="adjust(-10)">−10</button><button class="secondary" onclick="adjust(-5)">−5</button><button class="secondary" onclick="adjust(-1)">−1</button></div>
+ <div class="panel"><div class="row"><label>Hozzáadandó ismétlés (max. 100)</label><input id="manual" type="number" min="0" max="100" value="0"></div><input id="slider" type="range" min="0" max="100" value="0" oninput="syncManual(this.value)"><button style="width:100%" onclick="addManual()">HOZZÁADÁS</button></div>
+ <div class="grid2"><button class="secondary" onclick="go('timer')">PIHENŐIDŐ</button><button onclick="finish()">EDZÉS MENTÉSE</button></div>
+ <div class="muted" style="text-align:center">Az automatikus kamera és az érintéses számolás a beállításokban kapcsolható.</div>
+</section>
+<section id="plan" class="screen">
+<h2 style="margin:0">Összevont edzésterv</h2><div class="muted">Válaszd ki, mely gyakorlatokat váltogassa az alkalmazás.</div>
+<div class="panel">
+<div class="row"><label><input type="checkbox" class="planExercise" value="Fekvőtámasz" checked> Fekvőtámasz</label><input id="reps0" type="number" min="1" max="100" value="15"></div>
+<div class="row"><label><input type="checkbox" class="planExercise" value="Guggolás" checked> Guggolás</label><input id="reps1" type="number" min="1" max="100" value="15"></div>
+<div class="row"><label><input type="checkbox" class="planExercise" value="Tricepsz"> Tricepsz</label><input id="reps2" type="number" min="1" max="100" value="15"></div>
+<div class="row"><label><input type="checkbox" class="planExercise" value="Felhúzás"> Felhúzás</label><input id="reps3" type="number" min="1" max="100" value="15"></div>
+<div class="row"><label><input type="checkbox" class="planExercise" value="Egyéb gyakorlat"> Egyéb gyakorlat</label><input id="reps4" type="number" min="1" max="100" value="15"></div>
+<div class="row"><label>Körök / szériák száma</label><input id="rounds" type="number" min="1" max="20" value="3"></div>
+<div class="row"><label>Pihenő két gyakorlat között (mp)</label><input id="planRest" type="number" min="0" max="600" value="30"></div>
+
+</div>
+<div class="panel"><div class="muted">Váltakozó sorrend</div><b id="planPreview">15 fekvőtámasz → 15 guggolás</b></div>
+<div class="grid2"><button onclick="startPlan()">TERV INDÍTÁSA</button><button class="secondary" onclick="go('home')">VISSZA</button></div></section>
+<section id="planRun" class="screen"><div class="muted" id="planRound" style="text-align:center">1. KÖR</div>
+<div class="panel"><div class="muted">MOST EZ KÖVETKEZIK</div><div class="hero" id="planExerciseName">Fekvőtámasz</div><div class="counter" id="planTarget">15</div><div class="muted">ISMÉTLÉS</div></div>
+<div class="panel"><div class="row"><label>Elvégzett ismétlés</label><input id="planDone" type="number" min="0" value="15"></div><button style="width:100%" onclick="completePlanStep()">KÉSZ, KÖVETKEZŐ</button></div>
+<div class="muted" id="planProgress" style="text-align:center"></div><div class="panel" id="planRestPanel" style="display:none"><div class="muted">PIHENŐ</div><div class="hero" id="planRestClock">00:30</div><button class="secondary" onclick="skipPlanRest()">PIHENŐ ÁTUGRÁSA</button></div><button class="secondary" onclick="stopPlan()">EDZÉS MEGSZAKÍTÁSA</button></section>
+<section id="timer" class="screen"><h2 style="margin:0;text-align:center">Pihenőidő</h2><div class="panel"><div class="muted">Pihenő hossza másodpercben</div><div class="row" style="justify-content:center"><button class="secondary" onclick="restChange(-10)">−10</button><div class="hero" id="restVal">60</div><button class="secondary" onclick="restChange(10)">+10</button></div><div id="clock">01:00</div><div class="grid2"><button onclick="timerStart()">INDÍTÁS</button><button class="secondary" onclick="timerStop()">LEÁLLÍTÁS</button></div></div><button class="secondary" onclick="go(active?'workout':'home')">VISSZA</button></section>
+<section id="stats" class="screen"><h2 style="margin:0">Statisztikák</h2><div class="panel"><div class="muted">Összes ismétlés</div><div class="hero" id="statTotal">0</div></div><div class="panel"><div class="muted">Gyakorlatonkénti összesítés</div><div id="byExercise"></div></div><div class="panel"><div class="muted">Kiválasztott gyakorlat edzései</div><select id="statPick" onchange="renderStats()" style="width:100%;padding:9px;background:#111;color:white;border:1px solid #555;border-radius:8px"><option>Fekvőtámasz</option><option>Tricepsz</option><option>Felhúzás</option><option>Egyéb gyakorlat</option></select><svg id="chart" viewBox="0 0 320 125" width="100%" height="125"></svg><div class="history" id="history"></div></div><button class="secondary" onclick="go('home')">FŐOLDAL</button></section>
+<section id="settings" class="screen"><h2 style="margin:0">Beállítások</h2><div class="panel">
+<div class="row"><label>Pittyenés gombnyomáskor / számoláskor</label><input type="checkbox" id="beep" checked></div>
+<div class="row"><label>Érintéses plusz ismétlés (középső kör)</label><input type="checkbox" id="touchMode"></div>
+
+<div class="row"><label>Alap pihenőidő (mp)</label><input type="number" id="restInput" value="60" min="5" max="600"></div>
+<p class="muted">Fontos: az érintéses mód a képernyő érintését érzékeli, nem tudja biztosan megkülönböztetni az orrot az ujjtól. A kamerás felismerést most kihagytuk, hogy egyszerű és könnyen használható maradjon.</p>
+<button class="secondary" style="width:100%" onclick="saveSettings()">MENTÉS</button></div><button class="secondary" onclick="go('home')">VISSZA</button></section>
+<nav><button id="nhome" class="sel" onclick="go('home')">FŐOLDAL</button><button id="nplan" onclick="go('plan')">ÖSSZEVONT</button><button id="nstats" onclick="go('stats')">STATISZTIKA</button><button id="nsettings" onclick="go('settings')">BEÁLLÍTÁS</button></nav>
+</main>
+<script>
+const $=x=>document.getElementById(x);let exercise='Fekvőtámasz',n=0,active=false,rest=60,remaining=60,tick=null,goal=30;
+const names=['Fekvőtámasz','Guggolás','Tricepsz','Felhúzás','Egyéb gyakorlat'];
+function data(){return JSON.parse(localStorage.sikiRecords||'[]')}
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.remove('sel'));if(['home','stats','settings','plan'].includes(id))$('n'+id).classList.add('sel');if(id==='stats')renderStats();if(id==='home')homeTotal();beep()}
+function beep(){if(!$('beep').checked)return;try{let c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.frequency.value=820;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.06,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.12);o.start();o.stop(c.currentTime+.13)}catch(e){}}
+function choose(name){exercise=name;active=true;n=0;$('exerciseName').textContent=name;draw();go('workout')}
+function draw(){ $('count').textContent=n;$('manual').value=0;$('slider').value=0;let progress=n/goal;$('motivation').textContent=progress>=1?'Cél teljesítve! Szép munka!':progress>=.66?'Már a kétharmadánál jársz!':progress>=.33?'Nagyszerű, túl vagy az első harmadon!':'Hajrá, minden ismétlés számít!'}
+function adjust(v){if(!active)return;n=Math.max(0,n+v);draw();beep()}
+function syncManual(v){$('manual').value=v}
+function addManual(){let v=Math.max(0,Math.min(100,Number($('manual').value)||0));n+=v;draw();beep()}
+function finish(){if(!active)return;data().unshift({exercise,count:n,date:new Date().toLocaleDateString('hu-HU'),stamp:Date.now()});localStorage.sikiRecords=JSON.stringify(data().slice(0,300));active=false;beep();go('stats')}
+function homeTotal(){$('allTotal').textContent=data().reduce((s,r)=>s+r.count,0)}
+function renderStats(){let records=data(),sum=records.reduce((s,r)=>s+r.count,0);$('statTotal').textContent=sum;$('byExercise').innerHTML=names.map(name=>'<div class="row"><label>'+name+'</label><b class="yellow">'+records.filter(r=>r.exercise===name).reduce((s,r)=>s+r.count,0)+'</b></div>').join('');let selected=$('statPick').value,rows=records.filter(r=>r.exercise===selected).slice(0,8).reverse();$('history').innerHTML=rows.map(r=>'<p>'+r.date+' — <b>'+r.count+' ismétlés</b></p>').join('')||'<p>Még nincs mentett edzés ennél a gyakorlatnál.</p>';let max=Math.max(1,...rows.map(r=>r.count));$('chart').innerHTML=rows.map((r,i)=>{let w=280/Math.max(1,rows.length),h=r.count/max*85,x=20+i*w,y=100-h;return '<rect x="'+x+'" y="'+y+'" width="'+Math.max(8,w-8)+'" height="'+h+'" rx="3" fill="#ffd21a"/><text x="'+(x+2)+'" y="116" fill="#aaa" font-size="9">'+(i+1)+'</text>'}).join('')||'<text x="12" y="65" fill="#aaa" font-size="12">Nincs még megjeleníthető adat</text>'}
+function restChange(v){rest=Math.max(5,Math.min(600,rest+v));$('restVal').textContent=rest;remaining=rest;clock()}
+function clock(){$('clock').textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0')}
+function timerStart(){timerStop();remaining=rest;clock();tick=setInterval(()=>{remaining--;clock();if(remaining<=0){timerStop();beep();setTimeout(beep,180);$('clock').textContent='LEJÁRT!'}},1000);beep()}
+function timerStop(){if(tick){clearInterval(tick);tick=null}beep()}
+function saveSettings(){rest=Math.max(5,Math.min(600,Number($('restInput').value)||60));$('restVal').textContent=rest;remaining=rest;clock();beep();go('home')}
+$('counterCircle').addEventListener('touchstart',e=>{if(active&&$('touchMode').checked){e.preventDefault();n++;draw();beep()}},{passive:false});
+$('counterCircle').addEventListener('click',e=>{if(active&&$('touchMode').checked&&e.detail===0){n++;draw();beep()}});
+
+let planSteps=[],planIndex=0,planResults=[],planRestTick=null,planRestLeft=0;
+function startPlan(){
+ const checks=[...document.querySelectorAll('.planExercise:checked')];
+ if(checks.length<2){alert('Az összevont edzéshez legalább két gyakorlatot válassz.');return}
+ const ids={'Fekvőtámasz':'reps0','Guggolás':'reps1','Tricepsz':'reps2','Felhúzás':'reps3','Egyéb gyakorlat':'reps4'};
+ const rounds=Math.max(1,Math.min(20,Number($('rounds').value)||1));
+ const chosen=checks.map(c=>({exercise:c.value,reps:Math.max(1,Math.min(100,Number($(ids[c.value]).value)||1))}));
+ planSteps=[];for(let r=1;r<=rounds;r++)for(const x of chosen)planSteps.push({...x,round:r});
+ planIndex=0;planResults=[];$('planRestPanel').style.display='none';showPlanStep();go('planRun');
+}
+function showPlanStep(){
+ if(planIndex>=planSteps.length){finishPlan();return}
+ const x=planSteps[planIndex];$('planRound').textContent=x.round+'. KÖR';$('planExerciseName').textContent=x.exercise;$('planTarget').textContent=x.reps;$('planDone').value=x.reps;$('planProgress').textContent=(planIndex+1)+' / '+planSteps.length+' feladat';$('planRestPanel').style.display='none';
+}
+function completePlanStep(){
+ const x=planSteps[planIndex];planResults.push({exercise:x.exercise,count:Math.max(0,Number($('planDone').value)||0),date:new Date().toLocaleDateString('hu-HU'),stamp:Date.now()});planIndex++;beep();
+ if(planIndex>=planSteps.length){finishPlan();return}
+ const seconds=Math.max(0,Math.min(600,Number($('planRest').value)||0));if(seconds>0)startPlanRest(seconds);else showPlanStep();
+}
+function startPlanRest(seconds){planRestLeft=seconds;$('planRestPanel').style.display='block';$('planExerciseName').textContent='Pihenő';$('planTarget').textContent='';updatePlanRestClock();clearInterval(planRestTick);planRestTick=setInterval(()=>{planRestLeft--;updatePlanRestClock();if(planRestLeft<=0){clearInterval(planRestTick);planRestTick=null;beep();showPlanStep()}},1000)}
+function updatePlanRestClock(){$('planRestClock').textContent=String(Math.floor(planRestLeft/60)).padStart(2,'0')+':'+String(planRestLeft%60).padStart(2,'0')}
+function skipPlanRest(){if(planRestTick){clearInterval(planRestTick);planRestTick=null}beep();showPlanStep()}
+function finishPlan(){if(planRestTick){clearInterval(planRestTick);planRestTick=null}let rec=data();rec.unshift(...planResults);localStorage.sikiRecords=JSON.stringify(rec.slice(0,300));beep();go('stats')}
+function stopPlan(){if(planRestTick){clearInterval(planRestTick);planRestTick=null}if(confirm('Megszakítod az edzést? Az eddig elvégzett feladatokat elmentsem?')){let rec=data();rec.unshift(...planResults);localStorage.sikiRecords=JSON.stringify(rec.slice(0,300));go('stats')}else go('home')}
+function updatePlanPreview(){const ids={'Fekvőtámasz':'reps0','Guggolás':'reps1','Tricepsz':'reps2','Felhúzás':'reps3','Egyéb gyakorlat':'reps4'};let a=[...document.querySelectorAll('.planExercise:checked')].map(c=>(Number($(ids[c.value]).value)||1)+' '+c.value.toLowerCase());$('planPreview').textContent=a.join(' → ')||'Válassz gyakorlatokat'}
+document.querySelectorAll('.planExercise,#reps0,#reps1,#reps2,#reps3,#reps4').forEach(el=>el.addEventListener('change',updatePlanPreview));
+homeTotal();rest=60;$('restVal').textContent=rest;clock();
+</script></body></html>
